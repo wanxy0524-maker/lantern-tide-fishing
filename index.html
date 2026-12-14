@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Tide Fishing · 灯笼潮汐钓鱼</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#071a33,#0b3552 55%,#062238);color:#fff7e6;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:22px 16px 34px}h1{margin:4px 0 6px;font-size:clamp(28px,4vw,44px);letter-spacing:.02em}.sub{margin:0 0 14px;color:#cfe8ff}.badge{display:inline-block;background:#ffb703;color:#3a2400;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:8px;font-size:14px;vertical-align:middle}
+.hud{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.hud span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 12px;font-weight:650}
+canvas{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);background:#0a2d4d;cursor:pointer;touch-action:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}button{border:0;border-radius:999px;padding:11px 20px;font-size:16px;font-weight:750;cursor:pointer;background:#ffb703;color:#332000}button.secondary{background:#e8f4ff;color:#07304f}button:active{transform:translateY(1px)}.help{color:#d7ecff;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+<h1>🏮 Lantern Tide Fishing · 灯笼潮汐钓鱼<span class="badge">免费 · 无押注</span></h1>
+<p class="sub">在月夜潮汐里划着灯笼小船钓鱼，收集不同鱼种。纯休闲小游戏：不充值、不押注、不兑奖，分数只记录本次收获。</p>
+<div class="hud"><span>⭐ 分数 <b id="score">0</b></span><span>🐟 已钓到 <b id="caught">0</b> 条</span><span>⏱️ 剩余 <b id="time">90</b> 秒</span><span id="msg">移动小船，点击海面或按空格抛钩</span></div>
+<canvas id="game" width="960" height="540" aria-label="灯笼潮汐钓鱼游戏画面"></canvas>
+<div class="controls"><button id="cast">🎣 抛钩 / 收线</button><button id="restart" class="secondary">↻ 重新开始</button><span class="help">操作：鼠标/手指移动小船，点击海面抛钩；键盘 ← → 移动，空格抛钩。鱼越稀有，分数越高。</span></div>
+</main>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=960,H=540,WATER=178;
+const species=[
+ {name:'银鳞小鱼',color:'#bde0fe',score:10,size:24,speed:55},
+ {name:'珊瑚鲷',color:'#ff8fa3',score:20,size:30,speed:46},
+ {name:'青花鲭',color:'#48cae4',score:30,size:34,speed:62},
+ {name:'金灯鱼',color:'#ffd60a',score:60,size:28,speed:78},
+ {name:'月光锦鲤',color:'#f4f1de',score:100,size:38,speed:52}
+];
+let boatX=480,score=0,caught=0,timeLeft=90,playing=true,last=performance.now(),t=0;
+let hook={state:'idle',y:150,fish:null};
+let fishes=[];
+const $=id=>document.getElementById(id);
+function rand(a,b){return a+Math.random()*(b-a)}
+function spawn(){const r=Math.random();const s=r<.38?species[0]:r<.63?species[1]:r<.82?species[2]:r<.94?species[3]:species[4];const dir=Math.random()<.5?-1:1;return{x:rand(40,W-40),y:rand(WATER+55,H-45),baseY:0,dir,species:s,phase:rand(0,6.28),speed:s.speed*rand(.75,1.25)}}
+function reset(){score=0;caught=0;timeLeft=90;playing=true;boatX=480;hook={state:'idle',y:150,fish:null};fishes=[];for(let i=0;i<15;i++){const f=spawn();f.baseY=f.y;fishes.push(f)}setMsg('移动小船，点击海面或按空格抛钩');sync()}
+function sync(){$('score').textContent=score;$('caught').textContent=caught;$('time').textContent=Math.max(0,Math.ceil(timeLeft))}
+function setMsg(s){$('msg').textContent=s}
+function cast(){if(!playing){reset();return}if(hook.state==='idle'){hook.state='dropping';setMsg('鱼钩下沉中…对准鱼群！')}else if(hook.state==='dropping'){hook.state='reeling';setMsg('收线！')}}
+function pointerX(e){const r=canvas.getBoundingClientRect();return (e.clientX-r.left)*W/r.width}
+canvas.addEventListener('pointermove',e=>{boatX=Math.max(70,Math.min(W-70,pointerX(e)))});
+canvas.addEventListener('pointerdown',e=>{boatX=Math.max(70,Math.min(W-70,pointerX(e)));cast()});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')boatX=Math.max(70,boatX-28);if(e.key==='ArrowRight')boatX=Math.min(W-70,boatX+28);if(e.code==='Space'){e.preventDefault();cast()}});
+$('cast').onclick=cast;$('restart').onclick=reset;
+function update(dt){
+ t+=dt;
+ if(playing){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;playing=false;setMsg('时间到！本局钓到 '+caught+' 条，得分 '+score+'。点击抛钩再来一局')}} 
+ for(const f of fishes){if(hook.fish!==f){f.x+=f.dir*f.speed*dt;f.y=f.baseY+Math.sin(t*2+f.phase)*7;if(f.x<-60){f.x=W+50}if(f.x>W+60){f.x=-50}}}
+ if(hook.state==='dropping'){
+  hook.y+=270*dt;
+  for(const f of fishes){if(Math.hypot(f.x-boatX,f.y-hook.y)<f.species.size+16){hook.fish=f;hook.state='reeling';setMsg('咬钩了！是'+f.species.name+'，快收线！');break}}
+  if(hook.y>H-28){hook.y=H-28;hook.state='reeling';setMsg('没钓到，收线再试一次')}
+ }else if(hook.state==='reeling'){
+  hook.y-=340*dt;
+  if(hook.fish){hook.fish.x=boatX;hook.fish.y=hook.y+18}
+  if(hook.y<=152){hook.y=152;hook.state='idle';if(hook.fish){score+=hook.fish.species.score;caught++;setMsg('钓到'+hook.fish.species.name+'，+'+hook.fish.species.score+' 分！');const i=fishes.indexOf(hook.fish);const nf=spawn();nf.baseY=nf.y;fishes[i]=nf;hook.fish=null}}
+ }
+ sync();
+}
+function drawFish(f){
+ const s=f.species;ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);
+ ctx.fillStyle=s.color;ctx.beginPath();ctx.ellipse(0,0,s.size,s.size*.46,0,0,6.29);ctx.fill();
+ ctx.beginPath();ctx.moveTo(-s.size+3,0);ctx.lineTo(-s.size-18,-s.size*.55);ctx.lineTo(-s.size-18,s.size*.55);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(4,-3,s.size*.48,s.size*.22,-.25,0,6.29);ctx.fill();
+ ctx.fillStyle='#123';ctx.beginPath();ctx.arc(s.size*.58,-4,3.4,0,6.29);ctx.fill();
+ ctx.strokeStyle='rgba(10,40,70,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.size*.35,2,7,-.8,.8);ctx.stroke();ctx.restore();
+}
+function draw(){
+ const sky=ctx.createLinearGradient(0,0,0,WATER);sky.addColorStop(0,'#071a33');sky.addColorStop(1,'#155e7a');ctx.fillStyle=sky;ctx.fillRect(0,0,W,WATER);
+ ctx.fillStyle='#fff8d6';for(let i=0;i<90;i++){const x=(i*97)%W,y=(i*53)%135+8;ctx.globalAlpha=.35+((i*29)%60)/100;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+ ctx.fillStyle='#ffeeb0';ctx.beginPath();ctx.arc(842,62,34,0,6.29);ctx.fill();ctx.fillStyle='rgba(255,238,176,.18)';ctx.beginPath();ctx.arc(842,62,58,0,6.29);ctx.fill();
+ ctx.fillStyle='#0c3550';ctx.beginPath();ctx.moveTo(0,WATER);ctx.lineTo(120,118);ctx.lineTo(280,WATER);ctx.lineTo(470,128);ctx.lineTo(650,WATER);ctx.lineTo(820,112);ctx.lineTo(W,WATER);ctx.closePath();ctx.fill();
+ const sea=ctx.createLinearGradient(0,WATER,0,H);sea.addColorStop(0,'#117a9c');sea.addColorStop(.45,'#0a4d73');sea.addColorStop(1,'#052a49');ctx.fillStyle=sea;ctx.fillRect(0,WATER,W,H-WATER);
+ ctx.strokeStyle='rgba(190,240,255,.5)';ctx.lineWidth=2;for(let row=0;row<7;row++){ctx.beginPath();for(let x=0;x<=W;x+=16){const y=WATER+18+row*48+Math.sin(x*.025+t*2+row)*4;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
+ ctx.fillStyle='rgba(255,183,3,.16)';ctx.beginPath();ctx.ellipse(boatX,WATER+34,95,18,0,0,6.29);ctx.fill();
+ for(const f of fishes)drawFish(f);
+ ctx.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<26;i++){const x=(i*137+t*18)%W,y=H-((i*71+t*24)%320);ctx.beginPath();ctx.arc(x,y,2+(i%3),0,6.29);ctx.fill()}
+ const bob=Math.sin(t*2.2)*3;
+ ctx.strokeStyle='#f7e7c3';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(boatX+42,112+bob);ctx.lineTo(boatX,hook.y);ctx.stroke();
+ ctx.strokeStyle='#e9ecef';ctx.lineWidth=3;ctx.beginPath();ctx.arc(boatX,hook.y+6,7,3.4,6.1);ctx.stroke();
+ ctx.fillStyle='#5b351f';ctx.beginPath();ctx.moveTo(boatX-82,158+bob);ctx.lineTo(boatX+82,158+bob);ctx.lineTo(boatX+54,184+bob);ctx.lineTo(boatX-54,184+bob);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#8a5a2b';ctx.fillRect(boatX-86,150+bob,172,12);
+ ctx.strokeStyle='#3d2415';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(boatX-28,152+bob);ctx.lineTo(boatX-28,78+bob);ctx.moveTo(boatX-28,88+bob);ctx.lineTo(boatX+42,112+bob);ctx.stroke();
+ const glow=ctx.createRadialGradient(boatX-28,96+bob,2,boatX-28,96+bob,62);glow.addColorStop(0,'rgba(255,190,60,.95)');glow.addColorStop(1,'rgba(255,140,0,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(boatX-28,96+bob,62,0,6.29);ctx.fill();
+ ctx.fillStyle='#ffb703';ctx.beginPath();ctx.ellipse(boatX-28,96+bob,17,23,0,0,6.29);ctx.fill();ctx.strokeStyle='#9a3412';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#7c2d12';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText('渔',boatX-28,102+bob);
+ ctx.fillStyle='#102a43';ctx.beginPath();ctx.arc(boatX+18,118+bob,11,0,6.29);ctx.fill();ctx.fillRect(boatX+8,128+bob,20,27);
+ if(!playing){ctx.fillStyle='rgba(3,20,38,.62)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff7e6';ctx.font='bold 42px sans-serif';ctx.textAlign='center';ctx.fillText('本局结束 · 得分 '+score,W/2,248);ctx.font='22px sans-serif';ctx.fillText('钓到 '+caught+' 条鱼 — 点击“抛钩 / 收线”再来一局',W/2,292)}
+}
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
