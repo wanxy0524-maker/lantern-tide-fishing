@@ -1,23 +1,39 @@
-# 🏮 Lantern Tide Fishing · 灯笼潮汐钓鱼
+# Lantern Tide 🏮🎣
 
-在月夜潮汐里划着灯笼小船钓鱼，收集银鳞小鱼、珊瑚鲷、青花鲭、金灯鱼和月光锦鲤。
+![make.fun](https://make.fun/badge/best-fishing-game-20261213-1200.svg)
+![rank](https://make.fun/badge/best-fishing-game-20261213-1200/wanxy0524-maker/lantern-tide-fishing/rank.svg)
+![reward](https://make.fun/badge/best-fishing-game-20261213-1200/wanxy0524-maker/lantern-tide-fishing/reward.svg)
 
-**免费游玩：** https://wanxy0524-maker.github.io/lantern-tide-fishing/
+Entered in [Make the best fishing game](https://make.fun/bounty/best-fishing-game-20261213-1200) on make.fun.
 
-> 免费、无押注：不充值、不押注、不兑奖。分数只记录本次收获，没有任何金钱或奖品兑换。
+An original, complete fishing game for the make.fun bounty **“Make the best fishing game”**
+(`best-fishing-game-20261213-1200`, $100, 50 paid places, ends Mon Dec 14 2026 12:00 UTC / 20:00 Asia/Shanghai).
 
-## 玩法
+One evening on a lantern-lit dock: charge a cast (hit the white sweet-spot for a
+PERFECT CAST), watch the bobber, strike on “!”, then reel against a living tension
+bar. **Deluxe edition:** 12 original species with distinct art (stripes, spots, glass,
+eel, ray, aurora…) up to the legendary Aurora Leviathan — legendaries trigger
+slow-motion and a full-screen banner. A full day/night cycle, dynamic weather
+(clear / breeze / rain / mist / storm with lightning), wind-blown cast physics,
+parallax mountains, birds, fireflies, string lights, jumping fish, bubbles and
+caustics. Fish dex (12 slots), 8 achievements, 5 quests, combo streaks, and
+5 tackle upgrades round out the loop. Rain speeds bites; night raises rarity.
 
-- 90 秒一局，移动小船对准鱼群抛钩。
-- 鼠标 / 手指：移动小船，点击海面抛钩或收线。
-- 键盘：左右方向键移动小船，空格抛钩或收线。
-- 鱼越稀有，分数越高：银鳞小鱼 10 分、珊瑚鲷 20 分、青花鲭 30 分、金灯鱼 60 分、月光锦鲤 100 分。
+## Play
 
-## 本地运行
+Open `game/index.html` in a desktop browser. No network, no build, no dependencies —
+the whole game is one static file (canvas art, WebAudio sounds, keyboard + mouse + touch).
 
-这是纯前端单文件游戏，无需安装依赖。下载仓库后用浏览器打开 `index.html` 即可游玩。
+- **Hold / release SPACE or mouse** — charge and cast
+- **SPACE / click on “!”** — set the hook
+- **Hold to reel, release to ease** — keep tension out of the red or the line snaps
+- **A / D** move on the dock · **S** sell the catch · **M** sound on/off
 
-## 文件
+## Layout (bounty deliverables)
 
-- `index.html` — 游戏全部代码（HTML / CSS / JavaScript / Canvas）
-- `README.md` — 本说明
+- `game/index.html` — the playable game (also copied to root `index.html` for a quick open)
+- `main.ts` — Node 22 entry: verifies the game file and prints how to play
+- `screenshots/` — 3–4 real browser renders (first by name is the cover)
+- `vendor/makefun-game.ts` — copied unchanged from the bounty kit
+
+Status: **owner confirmed the fish art; submission in preparation.**
